@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SortirKuliah</title>
+  <meta name="description" content="Rapikan foto slide dan papan tulis di galeri menjadi folder per mata kuliah dan minggu, berdasarkan jadwal kuliahmu.">
+  <link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+  <header class="kepala">
+    <div class="kepala-isi">
+      <div class="merek-baris">
+        <h1 class="merek">SortirKuliah</h1>
+        <div class="aksi-baris">
+          <button type="button" class="tombol tombol-tipis" id="tombol-ke-matkul" hidden>Mata kuliah</button>
+          <button type="button" class="tombol tombol-tipis" id="tombol-bantuan">Cara pakai</button>
+        </div>
+      </div>
+      <p class="tagline">Foto slide dan papan tulis di galerimu, dirapikan per mata kuliah, minggu, dan topik. Semua diproses di perangkatmu sendiri, tidak ada foto yang diunggah.</p>
+    </div>
+  </header>
+
+  <main class="tata">
+    <div class="tata-atas">
+    <!-- LANGKAH 1: JADWAL -->
+    <section class="panel panel-jadwal" aria-labelledby="judul-jadwal">
+      <div class="panel-kepala">
+        <h2 id="judul-jadwal"><span class="nomor" aria-hidden="true">1</span>Jadwal kuliah</h2>
+        <div class="aksi-baris">
+          <label class="tombol tombol-tipis" title="Masukkan file jadwal (.json) kiriman ketua kelas atau teman">
+            Impor jadwal kelas
+            <input type="file" id="input-impor" accept=".json,application/json" hidden>
+          </label>
+          <button type="button" class="tombol tombol-tipis" id="tombol-ekspor" title="Simpan file jadwal (.json) untuk dibagikan ke teman sekelas">Simpan file jadwal</button>
+          <button type="button" class="tombol tombol-tipis" id="tombol-ekspor-gambar" title="Simpan tampilan jadwal mingguan sebagai gambar (.png)">Simpan gambar jadwal</button>
+        </div>
+      </div>
+
+      <div class="pengaturan">
+        <label class="isian">
+          <span>Kuliah dimulai</span>
+          <input type="date" id="input-mulai" required>
+        </label>
+        <label class="isian">
+          <span>Toleransi telat / lebih awal</span>
+          <select id="input-toleransi">
+            <option value="0">Tidak ada</option>
+            <option value="5">5 menit</option>
+            <option value="10">10 menit</option>
+            <option value="15">15 menit</option>
+            <option value="30">30 menit</option>
+          </select>
+        </label>
+        <div class="isian isian-libur">
+          <span id="label-libur">Tanggal libur</span>
+          <div class="libur-tambah">
+            <input type="date" id="input-libur" aria-labelledby="label-libur">
+            <button type="button" class="tombol tombol-tipis" id="tombol-libur">Tambah</button>
+          </div>
+          <ul class="daftar-libur" id="daftar-libur" aria-label="Daftar tanggal libur"></ul>
+        </div>
+      </div>
+
+      <div class="jadwal-wadah">
+        <div class="jadwal-grid" id="jadwal-grid" aria-label="Tampilan jadwal mingguan"></div>
+      </div>
+
+      <div class="sesi">
+        <div class="sesi-kepala" aria-hidden="true">
+          <span></span><span>Mata kuliah</span><span>Hari</span><span>Mulai</span><span>Selesai</span><span></span>
+        </div>
+        <div id="daftar-sesi"></div>
+        <datalist id="nama-matkul"></datalist>
+        <div class="sesi-aksi">
+          <button type="button" class="tombol tombol-tipis" id="tombol-tambah-sesi">Tambah sesi kuliah</button>
+          <button type="button" class="tombol-teks" id="tombol-contoh">Pakai contoh jadwal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 2: FOTO -->
+    <section class="panel panel-foto" aria-labelledby="judul-foto">
+      <div class="panel-kepala">
+        <h2 id="judul-foto"><span class="nomor" aria-hidden="true">2</span>Foto materi</h2>
+      </div>
+      <label class="zona-foto" id="zona-foto">
+        <input type="file" id="input-foto" accept="image/*,.heic,.heif" multiple>
+        <span class="zona-ikon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M6 32l10-9 8 7 6-5 12 9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="33" cy="19" r="3.5" fill="currentColor"/></svg>
+        </span>
+        <span class="zona-judul">Pilih foto dari galeri</span>
+        <span class="zona-sub">atau tarik foto ke sini. Bisa ratusan sekaligus.</span>
+      </label>
+      <div class="opsi-ai">
+        <label class="opsi-ai-baris">
+          <input type="checkbox" id="opsi-ai" checked>
+          <span><strong>Baca isi foto dengan AI</strong>
+            <small>Gambar dirapikan dulu (hitam-putih, kontras dinaikkan, diperbesar, dan dicoba versi terbalik untuk tulisan putih di latar gelap), lalu judul serta kata penting pada slide dibaca untuk membuat caption dan topik. Berjalan langsung di browser ini; foto tidak diunggah. Pertama kali perlu internet untuk menyiapkan pembaca teks otomatis (sekitar 15 MB, sekali saja).</small></span>
+        </label>
+      </div>
+      <div class="proses" id="proses" hidden>
+        <div class="proses-teks" id="proses-teks" aria-live="polite"></div>
+        <div class="proses-batang"><span id="proses-isi"></span></div>
+      </div>
+      <dl class="cara-kerja">
+        <div><dt>1. Baca waktu &amp; tulisan</dt><dd>Waktu foto dibaca dari info tanggal bawaan kamera, nama file, atau tanggal file. Tulisan di foto dibaca untuk mengenali judul dan kata penting.</dd></div>
+        <div><dt>2. Cocokkan jadwal</dt><dd>Waktu foto dicocokkan dengan jadwal dan minggu perkuliahan, lalu digabung dengan topik dari judul slide.</dd></div>
+        <div><dt>3. Pisahkan yang perlu dicek</dt><dd>Foto yang bukan materi (selfie, tangkapan layar, tanpa tulisan) atau isinya tidak sesuai jam kuliahnya dipisahkan ke tab Perlu dicek.</dd></div>
+        <div><dt>4. Susun folder &amp; caption</dt><dd>Folder Mata Kuliah / Minggu / Topik. Caption dari isi foto hanya muncul bila tulisannya terbaca jelas; jika belum yakin, caption diambil dari jadwal dan ditandai “isi belum terbaca”. Caption bisa diedit sendiri.</dd></div>
+      </dl>
+    </section>
+    </div>
+
+    <!-- LANGKAH 3: HASIL -->
+    <section class="panel panel-hasil" aria-labelledby="judul-hasil" id="panel-hasil">
+      <div class="panel-kepala">
+        <h2 id="judul-hasil"><span class="nomor" aria-hidden="true">3</span>Hasil</h2>
+        <div class="aksi-baris" id="aksi-hasil" hidden>
+          <button type="button" class="tombol tombol-utama" id="tombol-zip">Unduh ZIP</button>
+          <button type="button" class="tombol tombol-tipis" id="tombol-csv" title="Unduh daftar foto dalam format tabel (bisa dibuka di Excel / Google Sheets)">Unduh daftar foto (CSV)</button>
+          <button type="button" class="tombol-teks" id="tombol-kosongkan">Kosongkan</button>
+        </div>
+      </div>
+
+      <div class="kosong" id="hasil-kosong">
+        <p>Belum ada foto. Isi jadwal, lalu pilih foto materi di langkah 2.</p>
+      </div>
+
+      <div id="hasil-isi" hidden>
+        <div class="proses-hasil" id="proses-hasil" hidden aria-live="polite">
+          <div class="proses-hasil-baris">
+            <span class="proses-titik" aria-hidden="true"></span>
+            <span id="proses-hasil-teks"></span>
+          </div>
+          <div class="proses-batang"><span id="proses-hasil-isi"></span></div>
+        </div>
+        <div class="ringkasan" id="ringkasan"></div>
+        <div class="cari" id="cari-wadah">
+          <label for="cari-kata" class="sr-saja">Cari foto berdasarkan kata kunci</label>
+          <div class="cari-kotak">
+            <input type="search" id="cari-kata" placeholder="Cari topik atau kata di foto…" autocomplete="off">
+            <button type="button" class="cari-reset" id="cari-hapus" hidden>Reset</button>
+          </div>
+          <p class="cari-info" id="cari-info" hidden></p>
+        </div>
+        <div class="opsi-zip" id="opsi-zip">
+          <label><input type="checkbox" id="opsi-topik" checked> Pisahkan folder per topik di ZIP</label>
+          <label><input type="checkbox" id="opsi-dicek" checked> Sertakan foto yang perlu dicek</label>
+          <label><input type="checkbox" id="opsi-lainnya"> Sertakan foto di luar jam kuliah</label>
+        </div>
+        <p class="arsip-info" id="arsip-info" hidden>Arsip foto tersimpan otomatis di browser ini agar bisa dibuka lagi kapan saja per mata kuliah dan pertemuan.</p>
+        <div class="map-tab" role="tablist" aria-label="Mata kuliah" id="map-tab"></div>
+        <div class="map-isi" role="tabpanel" id="map-isi" tabindex="0"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kaki">
+    <p>SortirKuliah — merapikan foto catatan kuliah langsung di perangkatmu (foto tidak pernah diunggah ke server; jadwal dan arsip foto tersimpan di browser ini). Butuh bantuan? <button type="button" class="tombol-teks" id="tombol-bantuan-kaki">Buka panduan cara pakai</button>.</p>
+  </footer>
+
+  <!-- PRATINJAU FOTO -->
+  <dialog class="pratinjau" id="pratinjau" aria-labelledby="pratinjau-judul">
+    <div class="pratinjau-gambar"><img id="pratinjau-img" alt=""></div>
+    <div class="pratinjau-info">
+      <div class="pratinjau-atas">
+        <h3 id="pratinjau-judul"></h3>
+        <button type="button" class="tombol-tutup" id="tombol-tutup" aria-label="Tutup pratinjau">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <dl class="pratinjau-data" id="pratinjau-data"></dl>
+      <form class="pindah" id="form-caption">
+        <p class="pindah-judul">Caption foto <span class="tanda tanda-belum" id="caption-tanda" hidden>isi belum terbaca</span></p>
+        <label class="isian">
+          <span>Tulis caption sendiri agar mudah dicari (mis. judul slide)</span>
+          <input type="text" id="caption-isian" maxlength="140" autocomplete="off">
+        </label>
+        <div class="pindah-aksi">
+          <button type="submit" class="tombol tombol-utama">Simpan caption</button>
+          <button type="button" class="tombol-teks" id="tombol-caption-otomatis" hidden>Pakai caption otomatis</button>
+        </div>
+      </form>
+      <form class="pindah" id="form-pindah">
+        <p class="pindah-judul">Salah tempat? Pindahkan foto ini.</p>
+        <label class="isian">
+          <span>Ke</span>
+          <select id="pindah-tujuan"></select>
+        </label>
+        <label class="isian" id="pindah-minggu-wadah">
+          <span>Minggu ke</span>
+          <input type="number" id="pindah-minggu" min="1" max="30" step="1">
+        </label>
+        <div class="pindah-aksi">
+          <button type="submit" class="tombol tombol-utama">Pindahkan</button>
+          <button type="button" class="tombol-teks" id="tombol-otomatis" hidden>Kembalikan ke hasil otomatis</button>
+        </div>
+      </form>
+      <div class="pratinjau-hapus">
+        <button type="button" class="tombol-teks tombol-bahaya" id="tombol-hapus-foto">Hapus foto ini dari arsip</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PANDUAN LANGKAH (muncul setiap web dibuka; bisa dibuka lagi lewat tombol "Cara pakai") -->
+  <dialog class="panduan" id="panduan" aria-labelledby="panduan-judul">
+    <div class="panduan-isi">
+      <p class="panduan-langkah" id="panduan-langkah" aria-live="polite"></p>
+      <h2 id="panduan-judul"></h2>
+      <p class="panduan-teks" id="panduan-teks"></p>
+      <p class="panduan-tips" id="panduan-tips"></p>
+      <div class="panduan-titik" id="panduan-titik" aria-hidden="true"></div>
+    </div>
+    <div class="panduan-aksi">
+      <label class="panduan-diam"><input type="checkbox" id="panduan-diam"> Jangan tampilkan lagi saat dibuka</label>
+      <div class="panduan-tombol">
+        <button type="button" class="tombol-teks" id="panduan-lewati">Lewati</button>
+        <button type="button" class="tombol tombol-tipis" id="panduan-mundur">Kembali</button>
+        <button type="button" class="tombol tombol-utama" id="panduan-maju">Lanjut</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/exif.js"></script>
+  <script src="js/waktu.js"></script>
+  <script src="js/klasifikasi.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/ai-isi.js"></script>
+  <script src="js/ai-ocr.js"></script>
+  <script src="js/simpan-foto.js"></script>
+  <script src="js/contoh-jadwal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

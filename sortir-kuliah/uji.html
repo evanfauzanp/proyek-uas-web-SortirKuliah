@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji SortirKuliah</title>
+  <link rel="stylesheet" href="css/gaya.css">
+  <style>
+    body { margin: 0; background: #F5F6F8; color: #1B2A57; font: 15px/1.55 'Plus Jakarta Sans', system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 20px; }
+    h1 { margin: 0 0 4px; font-size: 26px; font-weight: 800; }
+    p { margin: 0 0 20px; color: #55607D; }
+    .skor { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+    ol { margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid #DCE1E9; border-radius: 14px; overflow: hidden; }
+    li { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 9px 14px; border-top: 1px solid #ECEFF4; }
+    li:first-child { border-top: 0; }
+    .status { font-weight: 800; font-size: 12px; }
+    .lulus { color: #1E7A4C; }
+    .gagal { color: #B42318; }
+    small { display: block; color: #B42318; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Uji logika SortirKuliah</h1>
+    <p>Halaman ini menguji pembaca EXIF, pola nama berkas, perhitungan minggu, klasifikasi jadwal, dan pembuat ZIP.</p>
+    <div class="skor" id="skor"></div>
+    <ol id="daftar"></ol>
+  </main>
+  <script src="js/exif.js"></script>
+  <script src="js/waktu.js"></script>
+  <script src="js/klasifikasi.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/ai-isi.js"></script>
+  <script src="js/ai-ocr.js"></script>
+  <script src="js/simpan-foto.js"></script>
+  <script src="tests/kasus-uji.js"></script>
+  <script>
+    const hasil = SortirKasusUji.jalankanUji({
+      Exif: SortirExif, Waktu: SortirWaktu, Klasifikasi: SortirKlasifikasi, Zip: SortirZip, Ai: SortirAi, Ocr: SortirOcr, Simpan: SortirSimpan,
+    });
+    const lulus = hasil.filter((h) => h.lulus).length;
+    document.getElementById('skor').textContent = `${lulus} dari ${hasil.length} uji lulus`;
+    document.getElementById('daftar').innerHTML = hasil.map((h) => `
+      <li><span class="status ${h.lulus ? 'lulus' : 'gagal'}">${h.lulus ? 'LULUS' : 'GAGAL'}</span>
+      <span>${h.nama.replace(/</g, '&lt;')}${h.lulus ? '' : `<small>${h.pesan.replace(/</g, '&lt;')}</small>`}</span></li>`).join('');
+  </script>
+</body>
+</html>
